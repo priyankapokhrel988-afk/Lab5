@@ -36,15 +36,40 @@ public class AuthService
     /// </summary>
     public User SignUp(string username, string displayName, string email, string password)
     {
-        return null;   // TODO (Task 2)
-    }
+        // Check whether username already exists
+        if (FindUser(username) != null)
+        {
+            throw new DuplicateUserException(username);
+        }
 
-    /// <summary>
-    /// Returns the user if the username and password are right, otherwise null.
-    /// </summary>
-    public User LogIn(string username, string password)
-    {
-        return null;   // TODO (Task 2)
+        // Generate a random salt
+        string salt = PasswordHasher.CreateSalt();
+
+        // Create new user
+        User user = new User();
+
+        user.Username = username;
+        user.DisplayName = displayName;
+        user.Email = email;
+
+        // First registered user becomes Admin
+        user.Role = users.Count == 0 ? "Admin" : "Staff";
+
+        user.Salt = salt;
+        user.PasswordHash = PasswordHasher.Hash(password, salt);
+
+        user.CreatedOn = DateTime.Now;
+
+        // Add user to collection
+        users.Add(user);
+
+        // Save users
+        repository.Save(users);
+
+        // Log account creation
+        Logger.GetInstance().Log("New account " + username + " (" + user.Role + ").");
+
+        return user;
     }
 
     // ------------------------------------------------------------ Profile
