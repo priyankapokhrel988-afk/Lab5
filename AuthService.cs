@@ -35,6 +35,7 @@ public class AuthService
     /// Creates a new account. The first account becomes Admin; every other account is Staff.
     /// </summary>
     public User SignUp(string username, string displayName, string email, string password)
+   
     {
         // Check whether username already exists
         if (FindUser(username) != null)
@@ -72,6 +73,29 @@ public class AuthService
         return user;
     }
 
+    /// <summary>
+    /// Returns the user if the username and password are right, otherwise null.
+    /// </summary>
+    public User LogIn(string username, string password)
+    {
+        // Find user by username
+        User user = FindUser(username);
+
+        // Check username and password
+        if (user == null || !PasswordHasher.Verify(password, user.Salt, user.PasswordHash))
+        {
+            Logger.GetInstance().Log("Failed log in for " + username + ".");
+            return null;
+        }
+
+        // Update last login time
+        user.LastLogin = DateTime.Now;
+
+        // Save updated user information
+        repository.Save(users);
+
+        return user;
+    }
     // ------------------------------------------------------------ Profile
     public void UpdateProfile(User user, string displayName, string email)
     {
