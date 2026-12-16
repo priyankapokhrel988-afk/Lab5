@@ -111,6 +111,25 @@ public class AuthService
     /// </summary>
     public bool ChangePassword(User user, string currentPassword, string newPassword)
     {
-        return false;   // TODO (Task 3)
+        // Verify the current password
+        if (!PasswordHasher.Verify(currentPassword, user.Salt, user.PasswordHash))
+        {
+            return false;
+        }
+
+        // Generate a new salt
+        string newSalt = PasswordHasher.CreateSalt();
+
+        // Update salt and password hash
+        user.Salt = newSalt;
+        user.PasswordHash = PasswordHasher.Hash(newPassword, user.Salt);
+
+        // Save updated user information
+        repository.Save(users);
+
+        // Log password change
+        Logger.GetInstance().Log("Changed password.");
+
+        return true;
     }
 }
